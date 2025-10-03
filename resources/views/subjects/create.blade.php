@@ -1,6 +1,18 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Add New Subject')
+@section('page-title', 'Create Subject')
+
+@section('breadcrumbs')
+    <li class="flex items-center">
+        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+        <a href="{{ route('subjects.index') }}" class="hover:text-gray-700">Subjects</a>
+    </li>
+    <li class="flex items-center">
+        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+        <span class="text-gray-900 font-medium">Create</span>
+    </li>
+@endsection
 
 @section('content')
 <div class="container mx-auto px-4 py-6">

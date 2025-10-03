@@ -259,6 +259,148 @@ class SchoolDatabaseService
     }
 
     /**
+     * Get faculty subjects for mapping (subjects that faculty teaches)
+     */
+    public function getFacultySubjects($facultyIdentifier, string $academicYear, string $semester): array
+    {
+        try {
+            $facultyId = null;
+            
+            // Handle different types of faculty identifiers
+            if (is_numeric($facultyIdentifier)) {
+                $facultyId = (int) $facultyIdentifier;
+            } elseif (filter_var($facultyIdentifier, FILTER_VALIDATE_EMAIL)) {
+                $faculty = $this->findFacultyByEmail($facultyIdentifier);
+                if (!$faculty) {
+                    Log::warning('Faculty not found by email', ['email' => $facultyIdentifier]);
+                    return [];
+                }
+                $facultyId = $faculty->faculty_id;
+            } else {
+                Log::error('Invalid faculty identifier', ['identifier' => $facultyIdentifier]);
+                return [];
+            }
+            
+            // Convert academic year format (e.g., "2024-2025" to 2024)
+            $academicYearInt = (int) explode('-', $academicYear)[0];
+            $semesterInt = (int) $semester;
+            
+            $assignments = $this->getFacultyAssignmentsByPeriod($facultyId, $academicYearInt, $semesterInt);
+            
+            return $assignments->map(function ($assignment) {
+                return [
+                    'subject_code' => $assignment->subject_code,
+                    'subject_name' => $assignment->subject_name,
+                    'section' => $assignment->section,
+                    'schedule_code' => $assignment->schedule_code ?? $assignment->subject_code . '-' . $assignment->section,
+                    'academic_year' => $assignment->academic_year,
+                    'semester' => $assignment->semester,
+                    'assignment_id' => $assignment->id
+                ];
+            })->toArray();
+            
+        } catch (\Exception $e) {
+            Log::error('Error fetching faculty subjects for mapping', [
+                'faculty_identifier' => $facultyIdentifier,
+                'academic_year' => $academicYear,
+                'semester' => $semester,
+                'error' => $e->getMessage()
+            ]);
+            return [];
+        }
+    }
+
+    /**
+     * Get subject details for mapping
+     */
+    public function getSubjectDetails(string $subjectCode, string $academicYear, string $semester): array
+    {
+        try {
+            // Convert academic year format
+            $academicYearInt = (int) explode('-', $academicYear)[0];
+            $semesterInt = (int) $semester;
+            
+            $assignment = SchoolSubjectAssignment::where('subject_code', $subjectCode)
+                ->byAcademicYear($academicYearInt)
+                ->bySemester($semesterInt)
+                ->active()
+                ->first();
+                
+            if (!$assignment) {
+                throw new \Exception("Subject not found: {$subjectCode}");
+            }
+            
+            return [
+                'subject_code' => $assignment->subject_code,
+                'subject_name' => $assignment->subject_name,
+                'section' => $assignment->section,
+                'schedule_code' => $assignment->schedule_code ?? $assignment->subject_code . '-' . $assignment->section,
+                'academic_year' => $assignment->academic_year,
+                'semester' => $assignment->semester,
+                'assignment_id' => $assignment->id
+            ];
+            
+        } catch (\Exception $e) {
+            Log::error('Error fetching subject details for mapping', [
+                'subject_code' => $subjectCode,
+                'academic_year' => $academicYear,
+                'semester' => $semester,
+                'error' => $e->getMessage()
+            ]);
+            throw $e;
+        }
+    }
+
+    /**
+     * Get enrolled students for a subject (for student mapping)
+     */
+    public function getEnrolledStudents(string $scheduleCode, string $academicYear, string $semester): array
+    {
+        try {
+            // Convert academic year format
+            $academicYearInt = (int) explode('-', $academicYear)[0];
+            $semesterInt = (int) $semester;
+            
+            // Find the assignment by schedule code or subject code
+            $assignment = SchoolSubjectAssignment::where(function($query) use ($scheduleCode) {
+                $query->where('schedule_code', $scheduleCode)
+                      ->orWhere('subject_code', $scheduleCode);
+            })
+            ->byAcademicYear($academicYearInt)
+            ->bySemester($semesterInt)
+            ->active()
+            ->first();
+            
+            if (!$assignment) {
+                return [];
+            }
+            
+            $students = $this->getStudentsInAssignment($assignment->id);
+            
+            return $students->map(function ($student) {
+                return [
+                    'student_id' => $student->id,
+                    'student_number' => $student->student_number,
+                    'full_name' => $student->first_name . ' ' . $student->last_name,
+                    'first_name' => $student->first_name,
+                    'last_name' => $student->last_name,
+                    'email' => $student->email,
+                    'status' => $student->status
+                ];
+            })->toArray();
+            
+        } catch (\Exception $e) {
+            Log::error('Error fetching enrolled students for mapping', [
+                'schedule_code' => $scheduleCode,
+                'academic_year' => $academicYear,
+                'semester' => $semester,
+                'error' => $e->getMessage()
+            ]);
+            return [];
+        }
+    }
+
+    /**
      * Execute a raw query on the school database (read-only).
      */
     public function executeReadOnlyQuery(string $query, array $bindings = []): Collection

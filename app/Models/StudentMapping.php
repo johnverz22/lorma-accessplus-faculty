@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class StudentMapping extends Model
@@ -14,8 +15,12 @@ class StudentMapping extends Model
         'school_student_id',
         'gcr_student_id',
         'student_name',
-        'student_email',
-        'mapping_confidence'
+        'school_student_name',
+        'gcr_student_email',
+        'mapping_confidence',
+        'mapping_status',
+        'mapped_by',
+        'mapped_at'
     ];
 
     protected $casts = [
@@ -27,5 +32,10 @@ class StudentMapping extends Model
     public function subject(): BelongsTo
     {
         return $this->belongsTo(Subject::class);
+    }
+
+    public function gradeRecords(): HasMany
+    {
+        return $this->hasMany(GradeRecord::class);
     }
 }

@@ -19,7 +19,14 @@ class Subject extends Model
         'type',
         'academic_year',
         'semester',
-        'gcr_class_id'
+        'gcr_class_id',
+        'gcr_class_name',
+        'school_subject_code',
+        'school_subject_name',
+        'school_schedule_code',
+        'mapping_status',
+        'student_mappings_count',
+        'mapping_notes'
     ];
 
     protected $casts = [

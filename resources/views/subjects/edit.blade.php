@@ -1,6 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Edit Subject - ' . $subject->subject_code)
+@section('page-title', 'Edit Subject')
 
 @section('content')
 <div class="container mx-auto px-4 py-6">

@@ -1,6 +1,14 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'My Subjects')
+@section('page-title', 'Subjects')
+
+@section('breadcrumbs')
+    <li class="flex items-center">
+        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+        <span class="text-gray-900 font-medium">Subjects</span>
+    </li>
+@endsection
 
 @section('content')
 <div class="container mx-auto px-4 py-6">
@@ -43,12 +51,31 @@
                             </div>
                             <p class="text-gray-700 mb-2">{{ $subject->subject_name }}</p>
                             <p class="text-sm text-gray-600 mb-3">Section: {{ $subject->section }}</p>
-                            <div class="flex justify-between items-center">
+                            <div class="flex justify-between items-center mb-3">
                                 <span class="text-xs text-gray-500">{{ $subject->activities_count ?? 0 }} activities</span>
                                 <div class="flex space-x-2">
                                     <a href="{{ route('subjects.show', $subject) }}" class="text-blue-600 hover:text-blue-800 text-sm">View</a>
                                     <a href="{{ route('subjects.edit', $subject) }}" class="text-green-600 hover:text-green-800 text-sm">Edit</a>
                                 </div>
+                            </div>
+                            <!-- Quick Actions -->
+                            <div class="flex flex-wrap gap-1">
+                                <a href="{{ route('grades.matrix', $subject) }}" class="inline-flex items-center px-2 py-1 text-xs font-medium rounded text-red-700 bg-red-100 hover:bg-red-200">
+                                    <i class="fas fa-table mr-1"></i>
+                                    Matrix
+                                </a>
+                                <a href="{{ route('grades.term', $subject) }}" class="inline-flex items-center px-2 py-1 text-xs font-medium rounded text-blue-700 bg-blue-100 hover:bg-blue-200">
+                                    <i class="fas fa-calendar-alt mr-1"></i>
+                                    Terms
+                                </a>
+                                <a href="{{ route('grades.sync.index', $subject) }}" class="inline-flex items-center px-2 py-1 text-xs font-medium rounded text-indigo-700 bg-indigo-100 hover:bg-indigo-200">
+                                    <i class="fas fa-sync-alt mr-1"></i>
+                                    Sync
+                                </a>
+                                <a href="{{ route('mappings.index', $subject) }}" class="inline-flex items-center px-2 py-1 text-xs font-medium rounded text-orange-700 bg-orange-100 hover:bg-orange-200">
+                                    <i class="fas fa-users mr-1"></i>
+                                    Students
+                                </a>
                             </div>
                         </div>
                     @endforeach

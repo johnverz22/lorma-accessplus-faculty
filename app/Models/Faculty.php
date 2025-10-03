@@ -47,4 +47,12 @@ class Faculty extends Model implements Authenticatable
     {
         return str_ends_with($this->email, '@lorma.edu');
     }
+
+    /**
+     * Get the subjects for this faculty member
+     */
+    public function subjects()
+    {
+        return $this->hasMany(Subject::class);
+    }
 }

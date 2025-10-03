@@ -1,6 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', $subject->subject_code . ' - ' . $subject->subject_name)
+@section('page-title', $subject->subject_code)
 
 @section('content')
 <div class="container mx-auto px-4 py-6">
@@ -158,12 +159,18 @@
             <div class="bg-white rounded-lg shadow-md p-6">
                 <h3 class="text-lg font-semibold text-gray-800 mb-4">Actions</h3>
                 <div class="space-y-3">
-                    <button class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition duration-200">
+                    <a href="{{ route('grades.matrix', $subject) }}" class="block w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition duration-200 text-center">
                         Grade Matrix
-                    </button>
-                    <button class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition duration-200">
+                    </a>
+                    <a href="{{ route('grades.term', $subject) }}" class="block w-full bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg transition duration-200 text-center">
+                        Term-Based Grading
+                    </a>
+                    <a href="{{ route('mappings.index', $subject) }}" class="block w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition duration-200 text-center">
                         Manage Students
-                    </button>
+                    </a>
+                    <a href="{{ route('grades.sync.index', $subject) }}" class="block w-full bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg transition duration-200 text-center">
+                        Grade Synchronization
+                    </a>
                     @if(!$subject->gcr_class_id)
                         <button class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg transition duration-200">
                             Connect GCR

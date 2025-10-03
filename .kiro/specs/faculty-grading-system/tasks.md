@@ -1,13 +1,13 @@
 # Implementation Plan
 
-- [x] 1. Set up project foundation and database configuration
+- [ ] 1. Set up project foundation and database configuration
   - Configure dual database connections in config/database.php
   - Install required packages: Laravel Socialite, Google API Client, Alpine.js
   - Set up environment variables for Google OAuth and database connections
   - Create basic authentication middleware structure
   - _Requirements: 1.1, 12.1, 12.2_
 
-- [x] 2. Implement authentication system with Google OAuth
+- [ ] 2. Implement authentication system with Google OAuth
   - Create GoogleAuthController with OAuth flow methods
   - Implement @lorma.edu domain validation in authentication process
   - Create Faculty model and migration for application database
@@ -16,14 +16,14 @@
   - Write unit tests for authentication flow and domain validation
   - _Requirements: 1.1, 1.2, 1.3, 1.4_
 
-- [x] 3. Create school database models and connections
+- [ ] 3. Create school database models and connections
   - Create read-only models for school database (SchoolFaculty, SchoolStudent, SchoolSubjectAssignment)
   - Implement connection management for school database queries
   - Create service class for fetching faculty assignments from school database
   - Write tests for school database connectivity and model relationships
   - _Requirements: 2.1, 2.2, 3.1, 3.2, 12.5_
 
-- [x] 4. Build subject management system
+- [ ] 4. Build subject management system
   - Create Subject model and migration for application database
   - Implement SubjectController with CRUD operations for subject configuration
   - Create SubjectService for managing subject metadata and type configuration
@@ -31,7 +31,7 @@
   - Write tests for subject management functionality
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 8.1, 8.2, 8.3_
 
-- [ ] 5. Implement Google Classroom integration
+- [x] 5. Implement Google Classroom integration
   - Create GoogleClassroomService for API authentication and data fetching
   - Implement methods to fetch GCR classes and student rosters
   - Create ClassroomSyncController for managing GCR integration
@@ -47,7 +47,7 @@
   - Write tests for automatic matching algorithms and manual mapping workflows
   - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
 
-- [ ] 7. Build activity management system
+- [x] 7. Build activity management system
   - Create Activity model and migration
   - Implement activity CRUD operations in controllers
   - Create interface for adding activities dynamically (both GCR and manual)
@@ -55,7 +55,7 @@
   - Write tests for activity management and organization
   - _Requirements: 7.1, 7.2, 7.3, 7.4_
 
-- [ ] 8. Implement grade matrix interface
+- [x] 8. Implement grade matrix interface
   - Create GradeRecord model and migration
   - Build matrix view component with students as rows and activities as columns
   - Implement inline editing functionality for grade input
@@ -64,7 +64,7 @@
   - Write tests for matrix interface functionality and data handling
   - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
 
-- [ ] 9. Create grade computation system
+- [x] 9. Create grade computation system
   - Create TermGrade and FinalRating models and migrations
   - Implement GradeComputationService with configurable formulas
   - Create computation methods for each term (Prelims, Midterm, Finals)
@@ -72,7 +72,7 @@
   - Write comprehensive tests for all computation scenarios and edge cases
   - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7_
 
-- [ ] 10. Build term-based grading interface
+- [x] 10. Build term-based grading interface
   - Create term navigation interface (tabs/sections for Prelims, Midterm, Finals)
   - Implement term-specific data persistence and retrieval
   - Create exam score input interface for each term
@@ -80,7 +80,7 @@
   - Write tests for term-based data management and navigation
   - _Requirements: 10.1, 10.2, 10.3, 10.4_
 
-- [ ] 11. Implement grade storage and synchronization
+- [x] 11. Implement grade storage and synchronization
   - Create GradeStorageService for dual-database operations
   - Implement school database grade insertion with proper validation
   - Create transaction management for multi-database operations

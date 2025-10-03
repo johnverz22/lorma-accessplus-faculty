@@ -66,7 +66,7 @@ class GoogleAuthController extends Controller
             
             Log::info('Faculty logged in successfully: ' . $faculty->email);
             
-            return redirect()->intended('/dashboard')
+            return redirect()->intended(route('dashboard'))
                 ->with('success', 'Welcome, ' . $faculty->name . '!');
                 
         } catch (Exception $e) {

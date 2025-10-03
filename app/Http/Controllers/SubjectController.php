@@ -22,7 +22,7 @@ class SubjectController extends Controller
      */
     public function index(Request $request): View
     {
-        $faculty = auth()->user();
+        $faculty = $request->attributes->get('faculty') ?? auth('faculty')->user();
         
         // Get current semester subjects
         $currentSubjects = $this->subjectService->getCurrentSemesterSubjects($faculty->id);
@@ -130,9 +130,9 @@ class SubjectController extends Controller
     /**
      * Sync subjects from school database
      */
-    public function sync(): RedirectResponse
+    public function sync(Request $request): RedirectResponse
     {
-        $faculty = auth()->user();
+        $faculty = $request->attributes->get('faculty') ?? auth('faculty')->user();
         $syncedCount = $this->subjectService->syncSubjectsFromSchoolDatabase($faculty->id);
 
         return redirect()->route('subjects.index')
