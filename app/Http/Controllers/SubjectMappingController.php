@@ -21,9 +21,13 @@ class SubjectMappingController extends Controller
     /**
      * Display the subject mapping interface
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $faculty = Auth::guard('faculty')->user();
+        $faculty = $request->attributes->get('faculty') ?? Auth::guard('faculty')->user();
+        
+        if (!$faculty) {
+            abort(401, 'Faculty authentication required');
+        }
         
         // Get current academic year and semester (you may want to make this configurable)
         $currentAcademicYear = config('app.current_academic_year', '2024-2025');
@@ -70,7 +74,14 @@ class SubjectMappingController extends Controller
             'notes' => 'nullable|string|max:500'
         ]);
 
-        $faculty = Auth::guard('faculty')->user();
+        $faculty = $request->attributes->get('faculty') ?? Auth::guard('faculty')->user();
+        
+        if (!$faculty) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Faculty authentication required'
+            ], 401);
+        }
         
         $mappingData = [
             'faculty_id' => $faculty->id,
@@ -101,9 +112,17 @@ class SubjectMappingController extends Controller
     /**
      * Get available Google Classroom courses via AJAX
      */
-    public function getGoogleClassroomCourses(): JsonResponse
+    public function getGoogleClassroomCourses(Request $request): JsonResponse
     {
-        $faculty = Auth::guard('faculty')->user();
+        $faculty = $request->attributes->get('faculty') ?? Auth::guard('faculty')->user();
+        
+        if (!$faculty) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Faculty authentication required'
+            ], 401);
+        }
+        
         $courses = $this->subjectMappingService->getAvailableGoogleClassroomCourses($faculty->id);
         
         return response()->json([
@@ -122,7 +141,15 @@ class SubjectMappingController extends Controller
             'semester' => 'required|string'
         ]);
 
-        $faculty = Auth::guard('faculty')->user();
+        $faculty = $request->attributes->get('faculty') ?? Auth::guard('faculty')->user();
+        
+        if (!$faculty) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Faculty authentication required'
+            ], 401);
+        }
+        
         $subjects = $this->subjectMappingService->getAvailableSchoolSubjects(
             $faculty,
             $request->academic_year,
@@ -138,10 +165,18 @@ class SubjectMappingController extends Controller
     /**
      * Delete a subject mapping
      */
-    public function destroy(Subject $subject): JsonResponse
+    public function destroy(Request $request, Subject $subject): JsonResponse
     {
         // Ensure the subject belongs to the authenticated faculty
-        $faculty = Auth::guard('faculty')->user();
+        $faculty = $request->attributes->get('faculty') ?? Auth::guard('faculty')->user();
+        
+        if (!$faculty) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Faculty authentication required'
+            ], 401);
+        }
+        
         if ($subject->faculty_id !== $faculty->id) {
             return response()->json([
                 'success' => false,
@@ -172,9 +207,17 @@ class SubjectMappingController extends Controller
     /**
      * Get mapping statistics for dashboard
      */
-    public function getStatistics(): JsonResponse
+    public function getStatistics(Request $request): JsonResponse
     {
-        $faculty = Auth::guard('faculty')->user();
+        $faculty = $request->attributes->get('faculty') ?? Auth::guard('faculty')->user();
+        
+        if (!$faculty) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Faculty authentication required'
+            ], 401);
+        }
+        
         $stats = $this->subjectMappingService->getMappingStatistics($faculty->id);
         
         return response()->json([

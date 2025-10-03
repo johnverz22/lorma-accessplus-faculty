@@ -16,6 +16,22 @@ Route::post('/logout', [GoogleAuthController::class, 'logout'])->name('auth.logo
 Route::middleware(['auth.faculty'])->group(function () {
     Route::get('/', [App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
     
+    // Test authentication route
+    Route::get('/test-auth', function (Request $request) {
+        $faculty = $request->attributes->get('faculty') ?? auth('faculty')->user();
+        return response()->json([
+            'authenticated' => $faculty ? true : false,
+            'faculty' => $faculty ? [
+                'id' => $faculty->id,
+                'name' => $faculty->name,
+                'email' => $faculty->email,
+                'school_faculty_id' => $faculty->school_faculty_id
+            ] : null,
+            'session_faculty_id' => session('faculty_id'),
+            'auth_guard_check' => auth('faculty')->check()
+        ]);
+    })->name('test-auth');
+    
     // Subject Mapping Routes (New workflow)
     Route::prefix('subjects/mapping')->name('subjects.mapping.')->group(function () {
         Route::get('/', [App\Http\Controllers\SubjectMappingController::class, 'index'])->name('index');
