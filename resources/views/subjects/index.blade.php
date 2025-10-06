@@ -21,9 +21,6 @@
                     Sync from School DB
                 </button>
             </form>
-            <a href="{{ route('subjects.create') }}" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition duration-200">
-                Add Subject
-            </a>
         </div>
     </div>
 

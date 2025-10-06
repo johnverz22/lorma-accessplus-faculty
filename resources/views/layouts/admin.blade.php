@@ -362,6 +362,7 @@
     </div>
     
     @yield('scripts')
+    @stack('scripts')
     
     <!-- Global JavaScript Functions -->
     <script>

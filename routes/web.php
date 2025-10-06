@@ -12,6 +12,122 @@ Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle'])->n
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 Route::post('/logout', [GoogleAuthController::class, 'logout'])->name('auth.logout');
 
+// Debug route (no auth required)
+Route::get('/debug-mapping', function () {
+    $mappingService = app(\App\Services\SubjectMappingService::class);
+    
+    // Test with faculty ID 1
+    $facultyId = 1;
+    $faculty = \App\Models\Faculty::find($facultyId);
+    
+    if (!$faculty) {
+        return response()->json(['error' => 'Faculty not found']);
+    }
+    
+    try {
+        $gcrCourses = $mappingService->getAvailableGoogleClassroomCourses($facultyId);
+        $schoolSubjects = $mappingService->getAvailableSchoolSubjects($faculty, '2024-2025', '1');
+        $stats = $mappingService->getMappingStatistics($facultyId);
+        
+        return response()->json([
+            'faculty' => [
+                'id' => $faculty->id,
+                'name' => $faculty->name,
+                'email' => $faculty->email,
+                'school_faculty_id' => $faculty->school_faculty_id
+            ],
+            'gcr_courses' => $gcrCourses,
+            'school_subjects' => $schoolSubjects,
+            'stats' => $stats
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString()
+        ]);
+    }
+});
+
+// Debug mapping view (no auth required)
+Route::get('/debug-mapping-view', function () {
+    $mappingService = app(\App\Services\SubjectMappingService::class);
+    
+    // Test with faculty ID 1
+    $facultyId = 1;
+    $faculty = \App\Models\Faculty::find($facultyId);
+    
+    if (!$faculty) {
+        return 'Faculty not found';
+    }
+    
+    // Simulate the controller logic
+    $currentAcademicYear = '2024-2025';
+    $currentSemester = '1';
+    
+    $availableGcrCourses = $mappingService->getAvailableGoogleClassroomCourses($faculty->id);
+    $availableSchoolSubjects = $mappingService->getAvailableSchoolSubjects($faculty, $currentAcademicYear, $currentSemester);
+    
+    $existingMappings = \App\Models\Subject::where('faculty_id', $faculty->id)
+        ->where('type', 'mapped')
+        ->with('studentMappings')
+        ->orderBy('created_at', 'desc')
+        ->get();
+    
+    $stats = $mappingService->getMappingStatistics($faculty->id);
+    
+    return view('subjects.mapping.index', compact(
+        'availableGcrCourses',
+        'availableSchoolSubjects',
+        'existingMappings',
+        'stats',
+        'currentAcademicYear',
+        'currentSemester'
+    ));
+});
+
+// Debug mapping creation (no auth required)
+Route::post('/debug-create-mapping', function (\Illuminate\Http\Request $request) {
+    $mappingService = app(\App\Services\SubjectMappingService::class);
+    
+    // Test with faculty ID 1
+    $facultyId = 1;
+    $faculty = \App\Models\Faculty::find($facultyId);
+    
+    if (!$faculty) {
+        return response()->json(['error' => 'Faculty not found']);
+    }
+    
+    // Test mapping data
+    $mappingData = [
+        'faculty_id' => $faculty->id,
+        'gcr_class_id' => '773975231968', // SOFTENG - 2025
+        'school_subject_code' => 'CS101',
+        'academic_year' => '2024-2025',
+        'semester' => '1',
+        'notes' => 'Test mapping'
+    ];
+    
+    try {
+        $result = $mappingService->createSubjectMapping($mappingData);
+        return response()->json($result);
+    } catch (\Exception $e) {
+        return response()->json([
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString()
+        ]);
+    }
+});
+
+// Subject Mapping Routes (Temporary - no auth for testing)
+Route::prefix('subjects/mapping')->name('subjects.mapping.')->group(function () {
+    Route::get('/', [App\Http\Controllers\SubjectMappingController::class, 'index'])->name('index');
+    Route::post('/', [App\Http\Controllers\SubjectMappingController::class, 'store'])->name('store');
+    Route::delete('/{subject}', [App\Http\Controllers\SubjectMappingController::class, 'destroy'])->name('destroy');
+    Route::get('/gcr-courses', [App\Http\Controllers\SubjectMappingController::class, 'getGoogleClassroomCourses'])->name('gcr-courses');
+    Route::post('/school-subjects', [App\Http\Controllers\SubjectMappingController::class, 'getSchoolSubjects'])->name('school-subjects');
+    Route::get('/statistics', [App\Http\Controllers\SubjectMappingController::class, 'getStatistics'])->name('statistics');
+});
+
 // Protected Routes
 Route::middleware(['auth.faculty'])->group(function () {
     Route::get('/', [App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
@@ -31,16 +147,6 @@ Route::middleware(['auth.faculty'])->group(function () {
             'auth_guard_check' => auth('faculty')->check()
         ]);
     })->name('test-auth');
-    
-    // Subject Mapping Routes (New workflow)
-    Route::prefix('subjects/mapping')->name('subjects.mapping.')->group(function () {
-        Route::get('/', [App\Http\Controllers\SubjectMappingController::class, 'index'])->name('index');
-        Route::post('/', [App\Http\Controllers\SubjectMappingController::class, 'store'])->name('store');
-        Route::delete('/{subject}', [App\Http\Controllers\SubjectMappingController::class, 'destroy'])->name('destroy');
-        Route::get('/gcr-courses', [App\Http\Controllers\SubjectMappingController::class, 'getGoogleClassroomCourses'])->name('gcr-courses');
-        Route::post('/school-subjects', [App\Http\Controllers\SubjectMappingController::class, 'getSchoolSubjects'])->name('school-subjects');
-        Route::get('/statistics', [App\Http\Controllers\SubjectMappingController::class, 'getStatistics'])->name('statistics');
-    });
     
     // Subject Management Routes (Legacy - for existing mapped subjects)
     Route::resource('subjects', SubjectController::class)->except(['create', 'store']);
